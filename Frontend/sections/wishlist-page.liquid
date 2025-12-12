@@ -1,0 +1,88 @@
+{{ 'wishlist.css' | asset_url | stylesheet_tag }}
+
+<div class="page-width wishlist-wrapper">
+  <h1>Wishlist</h1>
+  <div id="wishlist-container">Loading…</div>
+</div>
+
+<script>
+(async function() {
+  const BACKEND = "https://brainxwishlist-backend-l7xtvpxu5.vercel.app";
+  const container = document.getElementById("wishlist-container");
+  const customerId = window.ShopifyCustomerId || null;
+
+  if (!customerId) {
+    container.innerHTML = '<p>Please <a href="/account/login">login</a> to view your wishlist.</p>';
+    return;
+  }
+
+  try {
+    const response = await fetch(`${BACKEND}/api/wishlist?customerId=${customerId}`);
+    const json = await response.json();
+
+    if (!json.success) {
+      container.innerHTML = "<p>Unable to load wishlist.</p>";
+      return;
+    }
+
+    const list = json.data || [];
+
+    if (list.length === 0) {
+      container.innerHTML = "<p>Your wishlist is empty.</p>";
+      return;
+    }
+
+    container.innerHTML = "";
+
+    for (const product of list) {
+      const item = document.createElement("div");
+      item.className = "wishlist-item";
+
+      item.innerHTML = `
+        <img src="${product.image}" width="100" />
+        <div style="flex:1">
+          <h3><a href="/products/${product.handle}" target="_blank">${product.title}</a></h3>
+
+          <form action="/cart/add" method="post" style="display:none;" id="form-${product.id}">
+            <input type="hidden" name="id" value="${product.variantId}">
+          </form>
+
+          <div class="wishlist-buttons">
+            <button class="add-cart" data-form-id="form-${product.id}">Add to Cart</button>
+            <button class="remove-wishlist-btn" data-product-id="${product.id}">Remove</button>
+          </div>
+        </div>
+      `;
+
+      container.appendChild(item);
+    }
+
+    container.addEventListener("click", async (e) => {
+      if (e.target.matches(".add-cart")) {
+        const formId = e.target.dataset.formId;
+        const form = document.getElementById(formId);
+        if (!form) return alert("Form not found!");
+        form.submit();
+      }
+
+      if (e.target.matches(".remove-wishlist-btn")) {
+        const productId = e.target.dataset.productId;
+
+        const r = await fetch(`${BACKEND}/api/wishlist/remove`, {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ customerId, productId })
+        });
+
+        const res = await r.json();
+        if (res.success) location.reload();
+        else alert("Failed to remove");
+      }
+    });
+
+  } catch (err) {
+    console.error(err);
+    container.innerHTML = "<p>Failed to load wishlist. Backend error.</p>";
+  }
+})();
+</script>

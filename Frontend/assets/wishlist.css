@@ -1,0 +1,35 @@
+.wishlist-wrapper {
+  padding: 20px 0;
+}
+
+.wishlist-item {
+  padding: 15px 0;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.wishlist-item img {
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.wishlist-item h3 a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.wishlist-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.wishlist-buttons button {
+  padding: 8px 14px;
+  border: 1px solid #333;
+  background: #fff;
+  cursor: pointer;
+  border-radius: 4px;
+}
